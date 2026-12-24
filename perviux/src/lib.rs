@@ -5,7 +5,7 @@ pub fn permisos()-> Vec<String>{
     if (SISTEMA == "linux"){
         let mut cmd=Command::new("whoami");
         let mut caja = vec![];
-        let output = cmd.output().expect("Fallo de comando");
+        let output = cmd.output().expect("fail the command whoami");
         let resultado = String::from_utf8(output.stdout).unwrap();
         caja.push(resultado);
         return caja
@@ -13,7 +13,7 @@ pub fn permisos()-> Vec<String>{
     else if (SISTEMA == "windows"){
         let mut cmd = Command::new("whoami");
         let mut caja =vec![];
-        let salida = cmd.output().expect("Fallo de comando");
+        let salida = cmd.output().expect("fail the command whoami");
         let resultado= String::from_utf8(salida.stdout).unwrap();
         caja.push(resultado);
         return caja
@@ -31,7 +31,7 @@ pub fn permisos()-> Vec<String>{
 */
 pub fn checarpermisos(carpeta: &str) -> Vec<String>{
     if (SISTEMA == "linux"){
-        let cmd=Command::new("ls").arg("-ld").arg(carpeta).output().expect("paso");
+        let cmd=Command::new("ls").arg("-ld").arg(carpeta).output().expect("Fail to execute ls");
         let mut caja = vec![];
         let resultado = String::from_utf8(cmd.stdout).unwrap();
         caja.push(resultado);
@@ -39,7 +39,7 @@ pub fn checarpermisos(carpeta: &str) -> Vec<String>{
     }
     else if (SISTEMA == "windows"){
         let mut caja =vec![];
-        let cmd = Command::new("icacls").arg(carpeta).output().expect("paso");
+        let cmd = Command::new("icacls").arg(carpeta).output().expect("Fail to windows reading permissions");
         let fi = String::from_utf8(cmd.stdout).unwrap();
         caja.push(fi);
         return caja 
@@ -125,7 +125,7 @@ pub fn modificarpermisos(carpeta: &str, permisos: &str, usuario:&str) ->Vec<Stri
             caja.push(sumado);
             return caja;
         }
-        let cmd=Command::new("chmod").arg(sumado).arg(carpeta).output().expect("valor invalido");
+        let cmd=Command::new("chmod").arg(sumado).arg(carpeta).output().expect("Fail execute chmod");
         let mut caja = vec![];
         let resultado = String::from_utf8(cmd.stdout).unwrap();
         caja.push(resultado);
@@ -136,10 +136,10 @@ pub fn modificarpermisos(carpeta: &str, permisos: &str, usuario:&str) ->Vec<Stri
             let user = env::var("USERNAME").unwrap();
             let usuarios = format!("{user}:");
             let cmd = match verificado.as_str() {
-                "allInheritanceRemove" => Command::new("icacls").arg(carpeta).arg("/inheritance:r").output().expect("valor invalido"),
-                "allInheritance" => Command::new("icacls").arg(carpeta).arg("/inheritance:e").output().expect("valor invalido"),
-                "N"|"remove" => Command::new("icacls").arg(carpeta).arg("/remove").arg(user).output().expect("valor invalido"),
-                "F"|"X"|"R"|"W"|"(W,X)"|"(W,R)"|"(R,W)"|"(R,X)"|"(X,R)"|"(X,W)" => Command::new("icacls").arg(carpeta).arg("/grant").arg(format!("{usuarios}{verificado}")).output().expect("Error De Permisos"),
+                "allInheritanceRemove" => Command::new("icacls").arg(carpeta).arg("/inheritance:r").output().expect("Fail executing allRI"),
+                "allInheritance" => Command::new("icacls").arg(carpeta).arg("/inheritance:e").output().expect("Fail executing allI"),
+                "N"|"remove" => Command::new("icacls").arg(carpeta).arg("/remove").arg(user).output().expect("Fail executing remP"),
+                "F"|"X"|"R"|"W"|"(W,X)"|"(W,R)"|"(R,W)"|"(R,X)"|"(X,R)"|"(X,W)" => Command::new("icacls").arg(carpeta).arg("/grant").arg(format!("{usuarios}{verificado}")).output().expect(&format!("Fail executing {verificado}")),
                 _ => {
                     caja.push("valor invalido".to_owned());
                     return caja;
@@ -151,10 +151,10 @@ pub fn modificarpermisos(carpeta: &str, permisos: &str, usuario:&str) ->Vec<Stri
         }            
         let usuarios = format!("{usuario}:");
         let cmd = match verificado.as_str() {
-            "allInheritanceRemove" => Command::new("icacls").arg(carpeta).arg("/inheritance:r").output().expect("valor invalido"),
-            "allInheritance" => Command::new("icacls").arg(carpeta).arg("/inheritance:e").output().expect("valor invalido"),
-            "N"|"remove" => Command::new("icacls").arg(carpeta).arg("/remove").arg(usuario).output().expect("valor invalido"),
-            "F"|"X"|"R"|"W"|"(W,X)"|"(W,R)"|"(R,W)"|"(R,X)"|"(X,R)"|"(X,W)" => Command::new("icacls").arg(carpeta).arg("/grant").arg(format!("{usuarios}{verificado}")).output().expect("Error De Permisos"),
+            "allInheritanceRemove" => Command::new("icacls").arg(carpeta).arg("/inheritance:r").output().expect("Fail executing allRI"),
+            "allInheritance" => Command::new("icacls").arg(carpeta).arg("/inheritance:e").output().expect("Fail executing allI"),
+            "N"|"remove" => Command::new("icacls").arg(carpeta).arg("/remove").arg(usuario).output().expect("Fail executing remP"),
+            "F"|"X"|"R"|"W"|"(W,X)"|"(W,R)"|"(R,W)"|"(R,X)"|"(X,R)"|"(X,W)" => Command::new("icacls").arg(carpeta).arg("/grant").arg(format!("{usuarios}{verificado}")).output().expect(&format!("Fail executing {verificado}")),
             _ => {
                 caja.push("valor invalido".to_owned());
                     return caja;
