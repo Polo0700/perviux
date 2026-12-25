@@ -1,3 +1,4 @@
+use std::fmt::format;
 use std::{collections::HashMap, process::Command};
 const SISTEMA: &str = std::env::consts::OS;
 use std::env;
@@ -120,12 +121,15 @@ fn spliter(map:HashMap<String, String>,valor:&str)->String{
         return anterior;
     }
 }
-pub fn modificarpermisos(carpeta: &str, permisos: &str, usuario:&str, mut dominio:&str) ->Vec<String>{
+pub fn modificarpermisos(carpeta: &str, permisos: &str, usuario:&str, dominio:&str) ->Vec<String>{
     let mut caja = vec![];
     let map= generate_map();
     let convertido: Option<&str> = permisos.into();
     let verificado = comprobar(map.clone(), convertido);
     let mut usuarios = format!("{usuario}:");
+    let mut dominiov=true;
+    let mut dominioc="".to_string();
+
     if (SISTEMA == "linux") {
         let sumado= spliter(map, convertido.unwrap_or(""));
         if sumado == "valor invalido"{
@@ -140,15 +144,18 @@ pub fn modificarpermisos(carpeta: &str, permisos: &str, usuario:&str, mut domini
     }
     else if(SISTEMA == "windows") {
         if existe(dominio.into()) && dominio != "null"{
-            usuarios=format!("{dominio}/{usuario}:");
+            dominioc=format!("{dominio}\\");
         }
         else {
-            dominio=""
+            dominiov=false
         }
         if (usuario == "ownUser"){
             let user = env::var("USERNAME").unwrap();
-            if !existe(dominio.into()){
+            if !dominiov {
                 usuarios = format!("{user}:");
+            }
+            else {
+                usuarios=format!("{dominioc}{user}:");
             }
             let cmd = match verificado.as_str() {
                 "allInheritanceRemove" => Command::new("icacls").arg(carpeta).arg("/inheritance:r").output().expect("Fail executing allRI"),
@@ -163,7 +170,13 @@ pub fn modificarpermisos(carpeta: &str, permisos: &str, usuario:&str, mut domini
             let resultado = String::from_utf8(cmd.stdout).unwrap();
             caja.push(resultado);
             return caja
-        }            
+        }
+        if !dominiov {
+            usuarios = format!("{usuario}:");
+        }
+        else {
+            usuarios=format!("{dominioc}{usuario}:");
+        }
         let cmd = match verificado.as_str() {
             "allInheritanceRemove" => Command::new("icacls").arg(carpeta).arg("/inheritance:r").output().expect("Fail executing allRI"),
             "allInheritance" => Command::new("icacls").arg(carpeta).arg("/inheritance:e").output().expect("Fail executing allI"),
