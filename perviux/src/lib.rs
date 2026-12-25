@@ -60,7 +60,7 @@ fn generate_map()->HashMap<String, String>{
         map.insert("read".to_owned(), "R".to_owned());
         map.insert("readX".to_owned(), "(R,X)".to_owned());
         map.insert("readW".to_owned(), "(R,W)".to_owned());
-        map.insert("exe".to_owned(), "X".to_owned());
+        map.insert("exe".to_owned(), "(X)".to_owned());
         map.insert("exeW".to_owned(), "(X,W)".to_owned());
         map.insert("exeR".to_owned(), "(X,R)".to_owned());
         map.insert("none".to_owned(), "N".to_owned());
@@ -161,7 +161,7 @@ pub fn modificarpermisos(carpeta: &str, permisos: &str, usuario:&str, dominio:&s
                 "allInheritanceRemove" => Command::new("icacls").arg(carpeta).arg("/inheritance:r").output().expect("Fail executing allRI"),
                 "allInheritance" => Command::new("icacls").arg(carpeta).arg("/inheritance:e").output().expect("Fail executing allI"),
                 "N"|"remove" => Command::new("icacls").arg(carpeta).arg("/remove").arg(user).output().expect("Fail executing remP"),
-                "F"|"X"|"R"|"W"|"(W,X)"|"(W,R)"|"(R,W)"|"(R,X)"|"(X,R)"|"(X,W)" => Command::new("icacls").arg(carpeta).arg("/grant").arg(format!("{usuarios}{verificado}")).output().expect(&format!("Fail executing {verificado}")),
+                "F"|"(X)"|"R"|"W"|"(W,X)"|"(W,R)"|"(R,W)"|"(R,X)"|"(X,R)"|"(X,W)" => Command::new("icacls").arg(carpeta).arg("/grant").arg(format!("{usuarios}{verificado}")).output().expect(&format!("Fail executing {verificado}")),
                 _ => {
                     caja.push("valor invalido".to_owned());
                     return caja;
@@ -181,7 +181,7 @@ pub fn modificarpermisos(carpeta: &str, permisos: &str, usuario:&str, dominio:&s
             "allInheritanceRemove" => Command::new("icacls").arg(carpeta).arg("/inheritance:r").output().expect("Fail executing allRI"),
             "allInheritance" => Command::new("icacls").arg(carpeta).arg("/inheritance:e").output().expect("Fail executing allI"),
             "N"|"remove" => Command::new("icacls").arg(carpeta).arg("/remove").arg(usuario).output().expect("Fail executing remP"),
-            "F"|"X"|"R"|"W"|"(W,X)"|"(W,R)"|"(R,W)"|"(R,X)"|"(X,R)"|"(X,W)" => Command::new("icacls").arg(carpeta).arg("/grant").arg(format!("{usuarios}{verificado}")).output().expect(&format!("Fail executing {verificado}")),
+            "F"|"(X)"|"R"|"W"|"(W,X)"|"(W,R)"|"(R,W)"|"(R,X)"|"(X,R)"|"(X,W)" => Command::new("icacls").arg(carpeta).arg("/grant").arg(format!("{usuarios}{verificado}")).output().expect(&format!("Fail executing {verificado}")),
             _ => {
                 caja.push("valor invalido".to_owned());
                     return caja;
